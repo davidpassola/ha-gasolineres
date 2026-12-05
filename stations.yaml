@@ -1,0 +1,17 @@
+# Copia aquest fitxer a /config/stations.yaml.
+# Els identificadors són els codis oficials IDEESS del MITECO.
+sensors:
+  - name: "Gasoleo A Petronor Carretera GE 667 km 1"
+    station_name: "Petronor GE-667 km 1"
+    station_id: "1828"
+    fuel: gasoleo_a
+
+  - name: "Gasolina 95 E5 BP Hostal de la Selva CR N II Madrid Francia km 695"
+    station_name: "BP Hostal de la Selva"
+    station_id: "2249"
+    fuel: gasolina_95_e5
+
+  - name: "Gasolina 95 E5 Petronor Carretera GE 667 km 1"
+    station_name: "Petronor GE-667 km 1"
+    station_id: "1828"
+    fuel: gasolina_95_e5
