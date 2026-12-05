@@ -5,6 +5,7 @@ import logging
 from datetime import timedelta
 from typing import Any
 
+import aiohttp
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CURRENCY_EURO
@@ -17,26 +18,48 @@ from homeassistant.helpers.update_coordinator import (
 
 from .api import async_get_stations
 from .config_flow import CONF_SENSORS
-from .const import DOMAIN, FUEL_FIELDS
+from .const import DATA_ATTRIBUTION, DATA_URL_INFO, DOMAIN, FUEL_FIELDS, FUEL_LABELS
 
 _LOGGER = logging.getLogger(__name__)
+UPDATE_INTERVAL = timedelta(hours=1)
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities) -> None:
     """Set up sensors from a config entry."""
     session = async_get_clientsession(hass)
+    last_good_data: dict[str, dict[str, Any]] = {}
+
     async def async_update_data() -> dict[str, dict[str, Any]]:
-        stations = await async_get_stations(session)
-        return {str(item["IDEESS"]): item for item in stations}
+        """Fetch current data, keeping the previous snapshot on temporary failures."""
+        try:
+            stations = await async_get_stations(session)
+            data = {str(item["IDEESS"]): item for item in stations}
+            last_good_data.clear()
+            last_good_data.update(data)
+            return data
+        except (aiohttp.ClientError, OSError, TimeoutError, ValueError):
+            if last_good_data:
+                _LOGGER.exception(
+                    "Unable to refresh fuel prices; keeping the last successful CSV snapshot"
+                )
+                return last_good_data.copy()
+            raise
+
     coordinator = DataUpdateCoordinator(
-        hass, _LOGGER, name=DOMAIN, update_method=async_update_data,
-        update_interval=timedelta(minutes=30),
+        hass,
+        _LOGGER,
+        name=DOMAIN,
+        update_method=async_update_data,
+        update_interval=UPDATE_INTERVAL,
     )
     await coordinator.async_config_entry_first_refresh()
     sensors = entry.options.get(CONF_SENSORS, entry.data.get(CONF_SENSORS, []))
     async_add_entities(FuelPriceSensor(coordinator, item) for item in sensors)
 
+
 class FuelPriceSensor(CoordinatorEntity, SensorEntity):
     """Represent a fuel price at a station."""
+
     _attr_native_unit_of_measurement = f"{CURRENCY_EURO}/L"
     _attr_suggested_display_precision = 3
 
@@ -56,8 +79,8 @@ class FuelPriceSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def available(self) -> bool:
-        """Only report available when the station is in the latest API response."""
-        return super().available and str(self._config["station_id"]) in self.coordinator.data
+        """Keep the last known price available during temporary source outages."""
+        return str(self._config["station_id"]) in self.coordinator.data
 
     @property
     def native_value(self) -> float | None:
@@ -73,10 +96,15 @@ class FuelPriceSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Expose station details."""
+        """Expose station details and data provenance."""
+        station = self.coordinator.data.get(str(self._config["station_id"]), {})
         return {
             "ideess": self._config["station_id"],
             "adreça": self._config.get("station_address"),
             "municipi": self._config.get("municipality"),
-            "carburant": FUEL_FIELDS[self._config["fuel"]].removeprefix("Precio "),
+            "carburant": FUEL_LABELS[self._config["fuel"]],
+            "dades_actualitzades": station.get("_data_updated"),
+            "font": DATA_ATTRIBUTION,
+            "font_url": DATA_URL_INFO,
+            "llicencia": "CC BY 4.0",
         }
