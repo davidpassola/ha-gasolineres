@@ -1,14 +1,20 @@
 """Fuel price sensors."""
 from __future__ import annotations
-from datetime import timedelta
+
 import logging
+from datetime import timedelta
 from typing import Any
+
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CURRENCY_EURO
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import (
+    CoordinatorEntity,
+    DataUpdateCoordinator,
+)
+
 from .api import async_get_stations
 from .config_flow import CONF_SENSORS
 from .const import DOMAIN, FUEL_FIELDS
