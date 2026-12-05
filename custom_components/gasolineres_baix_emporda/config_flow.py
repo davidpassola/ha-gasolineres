@@ -1,6 +1,7 @@
 """Config flow for Gasolineres Baix Empordà."""
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import aiohttp
@@ -19,6 +20,8 @@ CONF_QUERY = "query"
 CONF_STATION = "station"
 CONF_FUEL = "fuel"
 CONF_SENSOR_NAME = "name"
+
+_LOGGER = logging.getLogger(__name__)
 
 def _fuel_options(station: dict[str, Any]) -> list[dict[str, str]]:
     """Return supported fuels that have a current price."""
@@ -54,6 +57,7 @@ class GasolineresConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             try:
                 matches = await async_search_stations(async_get_clientsession(self.hass), user_input[CONF_QUERY])
             except (aiohttp.ClientError, OSError, TimeoutError, ValueError):
+                _LOGGER.exception("Unable to retrieve fuel stations from the MITECO API")
                 return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required(CONF_QUERY): str}), errors={"base": "cannot_connect"})
             if not matches:
                 return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required(CONF_QUERY): str}), errors={"base": "no_stations"})
@@ -102,6 +106,7 @@ class GasolineresOptionsFlow(OptionsFlowWithReload):
             try:
                 matches = await async_search_stations(async_get_clientsession(self.hass), user_input[CONF_QUERY])
             except (aiohttp.ClientError, OSError, TimeoutError, ValueError):
+                _LOGGER.exception("Unable to retrieve fuel stations from the MITECO API")
                 return self.async_show_form(step_id="add", data_schema=vol.Schema({vol.Required(CONF_QUERY): str}), errors={"base": "cannot_connect"})
             if not matches:
                 return self.async_show_form(step_id="add", data_schema=vol.Schema({vol.Required(CONF_QUERY): str}), errors={"base": "no_stations"})
