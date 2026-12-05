@@ -12,15 +12,14 @@ Integració personalitzada de Home Assistant per consultar preus de carburants d
 
 ## Configuració
 
-Afegeix una plataforma a la secció `sensor:` de `configuration.yaml`:
+Afegeix aquesta configuració directament a `configuration.yaml`:
 
 ```yaml
-sensor:
-  - platform: gasolineres_baix_emporda
-    stations_file: /config/stations.yaml
+gasolineres_baix_emporda:
+  stations_file: /config/stations.yaml
 ```
 
-Si ja tens altres sensors YAML, integra aquesta plataforma a la llista existent; no creïs una segona clau `sensor:`.
+Així la configuració queda sota el domini propi de la integració i no cal afegir cap plataforma antiga a la secció `sensor:`.
 
 El fitxer `stations.yaml` conté una llista de sensors. Cada entrada necessita:
 
