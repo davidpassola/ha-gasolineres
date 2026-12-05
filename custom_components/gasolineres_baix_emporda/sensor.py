@@ -5,7 +5,6 @@ import logging
 from datetime import timedelta
 from typing import Any
 
-import aiohttp
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CURRENCY_EURO
@@ -14,6 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
+    UpdateFailed,
 )
 
 from .api import async_get_stations
@@ -27,27 +27,19 @@ UPDATE_INTERVAL = timedelta(hours=1)
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities) -> None:
     """Set up sensors from a config entry."""
     session = async_get_clientsession(hass)
-    last_good_data: dict[str, dict[str, Any]] = {}
 
     async def async_update_data() -> dict[str, dict[str, Any]]:
-        """Fetch current data, keeping the previous snapshot on temporary failures."""
+        """Fetch the current fuel-station data."""
         try:
             stations = await async_get_stations(session)
-            data = {str(item["IDEESS"]): item for item in stations}
-            for station in data.values():
-                station["_data_stale"] = False
-            last_good_data.clear()
-            last_good_data.update(data)
-            return data
-        except (aiohttp.ClientError, OSError, TimeoutError, ValueError):
-            if last_good_data:
-                _LOGGER.exception(
-                    "Unable to refresh fuel prices; keeping the last successful CSV snapshot"
-                )
-                for station in last_good_data.values():
-                    station["_data_stale"] = True
-                return last_good_data.copy()
-            raise
+        except Exception as err:
+            _LOGGER.exception("Unable to refresh fuel prices from the CSV source")
+            raise UpdateFailed(f"Unable to refresh fuel prices: {err}") from err
+
+        data = {str(item["IDEESS"]): item for item in stations}
+        for station in data.values():
+            station["_data_stale"] = False
+        return data
 
     coordinator = DataUpdateCoordinator(
         hass,
@@ -83,8 +75,11 @@ class FuelPriceSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def available(self) -> bool:
-        """Keep the last known price available during temporary source outages."""
-        return str(self._config["station_id"]) in self.coordinator.data
+        """Only report a sensor as available after a successful refresh."""
+        return (
+            self.coordinator.last_update_success
+            and str(self._config["station_id"]) in self.coordinator.data
+        )
 
     @property
     def native_value(self) -> float | None:
@@ -108,7 +103,7 @@ class FuelPriceSensor(CoordinatorEntity, SensorEntity):
             "municipi": self._config.get("municipality"),
             "carburant": FUEL_LABELS[self._config["fuel"]],
             "dades_actualitzades": station.get("_data_updated"),
-            "dades_antigues": station.get("_data_stale", False),
+            "dades_antigues": not self.coordinator.last_update_success,
             "font": DATA_ATTRIBUTION,
             "font_url": DATA_URL_INFO,
             "llicencia": "CC BY 4.0",
