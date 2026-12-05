@@ -10,7 +10,6 @@ import aiohttp
 import voluptuous as vol
 import yaml
 from homeassistant.components.sensor import (
-    PLATFORM_SCHEMA,
     SensorEntity,
     SensorEntityDescription,
 )
@@ -48,15 +47,6 @@ SENSOR_SCHEMA = vol.Schema(
         vol.Required(CONF_FUEL): vol.In(FUEL_FIELDS),
     }
 )
-
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
-    {
-        vol.Optional(
-            CONF_STATIONS_FILE, default=DEFAULT_STATIONS_FILE
-        ): cv.string,
-    }
-)
-
 
 def _parse_price(value: Any) -> float | None:
     """Convert the Spanish decimal representation to a float."""
@@ -136,7 +126,9 @@ async def async_setup_platform(
     discovery_info: dict[str, Any] | None = None,
 ) -> None:
     """Set up configured fuel-price sensors from stations.yaml."""
-    stations_file = Path(config[CONF_STATIONS_FILE])
+    stations_file = Path(
+        config.get(CONF_STATIONS_FILE, DEFAULT_STATIONS_FILE)
+    )
     try:
         raw_config = await hass.async_add_executor_job(
             stations_file.read_text, "utf-8"
