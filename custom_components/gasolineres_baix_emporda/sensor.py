@@ -5,7 +5,7 @@ import logging
 from datetime import timedelta
 from typing import Any
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CURRENCY_EURO
 from homeassistant.core import HomeAssistant
@@ -58,6 +58,9 @@ class FuelPriceSensor(CoordinatorEntity, SensorEntity):
 
     _attr_native_unit_of_measurement = f"{CURRENCY_EURO}/L"
     _attr_suggested_display_precision = 3
+    # Fuel prices are numeric measurements (EUR per litre), so Home Assistant
+    # can record them in long-term statistics.
+    _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, coordinator: DataUpdateCoordinator, config: dict[str, Any]) -> None:
         super().__init__(coordinator)
