@@ -1,6 +1,7 @@
 """Config flow for Gasolineres Baix Empordà."""
 from __future__ import annotations
 from typing import Any
+import aiohttp
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult, OptionsFlowWithReload
@@ -49,7 +50,7 @@ class GasolineresConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             try:
                 matches = await async_search_stations(async_get_clientsession(self.hass), user_input[CONF_QUERY])
-            except (OSError, ValueError):
+            except (aiohttp.ClientError, OSError, TimeoutError, ValueError):
                 return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required(CONF_QUERY): str}), errors={"base": "cannot_connect"})
             if not matches:
                 return self.async_show_form(step_id="user", data_schema=vol.Schema({vol.Required(CONF_QUERY): str}), errors={"base": "no_stations"})
