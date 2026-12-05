@@ -5,7 +5,7 @@ import logging
 from typing import Any
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CURRENCY_EURO, UnitOfVolume
+from homeassistant.const import CURRENCY_EURO
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
@@ -31,7 +31,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
 class FuelPriceSensor(CoordinatorEntity, SensorEntity):
     """Represent a fuel price at a station."""
-    _attr_native_unit_of_measurement = f"{CURRENCY_EURO}/{UnitOfVolume.LITERS}"
+    _attr_native_unit_of_measurement = f"{CURRENCY_EURO}/L"
     _attr_suggested_display_precision = 3
 
     def __init__(self, coordinator: DataUpdateCoordinator, config: dict[str, Any]) -> None:
@@ -47,6 +47,11 @@ class FuelPriceSensor(CoordinatorEntity, SensorEntity):
             "manufacturer": config.get("station_name"),
             "model": "Estació de servei",
         }
+
+    @property
+    def available(self) -> bool:
+        """Only report available when the station is in the latest API response."""
+        return super().available and str(self._config["station_id"]) in self.coordinator.data
 
     @property
     def native_value(self) -> float | None:
