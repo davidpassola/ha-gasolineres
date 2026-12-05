@@ -1,12 +1,15 @@
 """The Gasolineres Baix Empordà integration."""
 from __future__ import annotations
+
 import logging
 from pathlib import Path
 from typing import Any
+
 import yaml
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+
 from .const import DEFAULT_STATIONS_FILE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
