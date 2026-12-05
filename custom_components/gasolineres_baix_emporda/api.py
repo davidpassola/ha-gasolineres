@@ -1,13 +1,18 @@
 """Client for the Spanish Ministry fuel price API."""
 from __future__ import annotations
+
 import unicodedata
 from typing import Any
+
 from aiohttp import ClientSession
+
 from .const import API_URL
+
 
 def normalize(value: str) -> str:
     """Normalize text for accent-insensitive searches."""
     return "".join(c for c in unicodedata.normalize("NFKD", value.casefold()) if not unicodedata.combining(c))
+
 
 async def async_get_stations(session: ClientSession) -> list[dict[str, Any]]:
     """Fetch all land fuel stations from the official API."""
@@ -16,6 +21,7 @@ async def async_get_stations(session: ClientSession) -> list[dict[str, Any]]:
         payload = await response.json(content_type=None)
     stations = payload.get("ListaEESSPrecio", []) if isinstance(payload, dict) else []
     return [station for station in stations if station.get("IDEESS")]
+
 
 async def async_search_stations(session: ClientSession, query: str, limit: int = 100) -> list[dict[str, Any]]:
     """Search stations by brand, address, municipality or province."""
@@ -30,6 +36,7 @@ async def async_search_stations(session: ClientSession, query: str, limit: int =
             if len(matches) >= limit:
                 break
     return matches
+
 
 def station_label(station: dict[str, Any]) -> str:
     """Build a readable station label."""
