@@ -34,6 +34,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         try:
             stations = await async_get_stations(session)
             data = {str(item["IDEESS"]): item for item in stations}
+            for station in data.values():
+                station["_data_stale"] = False
             last_good_data.clear()
             last_good_data.update(data)
             return data
@@ -42,6 +44,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                 _LOGGER.exception(
                     "Unable to refresh fuel prices; keeping the last successful CSV snapshot"
                 )
+                for station in last_good_data.values():
+                    station["_data_stale"] = True
                 return last_good_data.copy()
             raise
 
@@ -104,6 +108,7 @@ class FuelPriceSensor(CoordinatorEntity, SensorEntity):
             "municipi": self._config.get("municipality"),
             "carburant": FUEL_LABELS[self._config["fuel"]],
             "dades_actualitzades": station.get("_data_updated"),
+            "dades_antigues": station.get("_data_stale", False),
             "font": DATA_ATTRIBUTION,
             "font_url": DATA_URL_INFO,
             "llicencia": "CC BY 4.0",
