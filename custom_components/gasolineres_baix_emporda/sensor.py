@@ -43,6 +43,7 @@ CONF_FUEL = "fuel"
 SENSOR_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_NAME): cv.string,
+        vol.Required("station_name"): cv.string,
         vol.Required(CONF_STATION_ID): vol.Any(cv.string, vol.Coerce(str)),
         vol.Required(CONF_FUEL): vol.In(FUEL_FIELDS),
     }
@@ -94,6 +95,9 @@ class GasolineresCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 payload = await response.json(content_type=None)
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             raise UpdateFailed(f"Could not retrieve fuel prices: {err}") from err
+
+        if not isinstance(payload, dict):
+            raise UpdateFailed("Unexpected response from the fuel-price service")
 
         stations = payload.get("ListaEESSPrecio", [])
         if not isinstance(stations, list):
@@ -178,7 +182,7 @@ class FuelPriceSensor(CoordinatorEntity[GasolineresCoordinator], SensorEntity):
         self._attr_unique_id = f"{self._station_id}_{self._fuel}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, self._station_id)},
-            name=sensor_config[CONF_NAME],
+            name=sensor_config["station_name"],
             manufacturer="MITECO",
             model=f"Estació de servei {self._station_id}",
         )
@@ -186,9 +190,8 @@ class FuelPriceSensor(CoordinatorEntity[GasolineresCoordinator], SensorEntity):
     @property
     def native_value(self) -> float | None:
         """Return the latest price in euros per litre."""
-        return self.coordinator.data.get(
-            f"{self._station_id}_{self._fuel}"
-        )
+        data = self.coordinator.data or {}
+        return data.get(f"{self._station_id}_{self._fuel}")
 
     @property
     def available(self) -> bool:
@@ -202,10 +205,9 @@ class FuelPriceSensor(CoordinatorEntity[GasolineresCoordinator], SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Expose the official station ID and source timestamp."""
+        data = self.coordinator.data or {}
         return {
             "station_id": self._station_id,
             "fuel": self._fuel,
-            "source_updated_at": self.coordinator.data.get(
-                "_source_updated_at"
-            ),
+            "source_updated_at": data.get("_source_updated_at"),
         }
