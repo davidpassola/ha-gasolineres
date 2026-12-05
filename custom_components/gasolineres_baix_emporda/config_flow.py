@@ -44,6 +44,8 @@ class GasolineresConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._selected: dict[str, Any] | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        await self.async_set_unique_id(DOMAIN)
+        self._abort_if_unique_id_configured()
         if user_input is not None:
             try:
                 matches = await async_search_stations(async_get_clientsession(self.hass), user_input[CONF_QUERY])
