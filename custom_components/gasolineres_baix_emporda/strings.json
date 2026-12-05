@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {"title": "Cerca una gasolinera", "description": "Cerca per marca, municipi, carretera o adreça. Les dades provenen del MITECO.", "data": {"query": "Cerca"}},
+      "station": {"title": "Selecciona la gasolinera", "data": {"station": "Resultats"}},
+      "fuel": {"title": "Selecciona el carburant", "data": {"fuel": "Carburant"}}
+    },
+    "error": {"cannot_connect": "No s'ha pogut consultar el servei del MITECO.", "no_stations": "No s'han trobat gasolineres. Prova una altra cerca."},
+    "abort": {"no_fuels": "Aquesta estació no té cap dels carburants compatibles."}
+  },
+  "options": {
+    "step": {
+      "init": {"title": "Configura les gasolineres", "menu_options": {"add": "Afegir sensor", "remove": "Eliminar sensor"}},
+      "add": {"title": "Cerca una gasolinera", "data": {"query": "Cerca"}},
+      "add_station": {"title": "Selecciona la gasolinera", "data": {"station": "Resultats"}},
+      "add_fuel": {"title": "Selecciona el carburant", "data": {"fuel": "Carburant"}},
+      "remove": {"title": "Elimina un sensor", "data": {"name": "Sensor"}}
+    },
+    "error": {"cannot_connect": "No s'ha pogut consultar el servei del MITECO.", "no_stations": "No s'han trobat gasolineres."},
+    "abort": {"no_fuels": "Aquesta estació no té carburants compatibles.", "nothing_to_remove": "No hi ha sensors configurats."}
+  }
+}

@@ -1,48 +1,25 @@
 # Gasolineres Baix Empordà
 
-Integració personalitzada de Home Assistant per consultar preus de carburants de les estacions configurades a partir del servei REST públic del Ministeri per a la Transició Ecològica (MITECO).
+Integració personalitzada de Home Assistant per consultar els preus dels carburants de les estacions de servei publicades pel MITECO.
 
-## Instal·lació amb HACS
+## Instal·lació
 
-1. A HACS, obre **Integracions**.
-2. Obre el menú de tres punts i selecciona **Repositoris personalitzats**.
-3. Afegeix `davidpassola/ha-gasolineres-baix-emporda` com a integració.
-4. Instal·la **Gasolineres Baix Empordà** i reinicia Home Assistant.
-5. Copia el fitxer `stations.yaml` del repositori a `/config/stations.yaml`.
+Instal·la **Gasolineres Baix Empordà** des de HACS i reinicia Home Assistant. Després ves a **Configuració → Dispositius i serveis → Afegeix integració**, cerca *Gasolineres Baix Empordà* i segueix l'assistent.
 
 ## Configuració
 
-Afegeix aquesta configuració directament a `configuration.yaml`:
+1. Cerca per marca, municipi, carretera o adreça.
+2. Selecciona l'estació de servei dels resultats.
+3. Selecciona el carburant disponible.
 
-```yaml
-gasolineres_baix_emporda:
-  stations_file: /config/stations.yaml
-```
+Per afegir o eliminar sensors més endavant, obre la integració i prem **Configura**. Pots afegir diversos carburants d'una mateixa estació sense duplicar-ne el dispositiu.
 
-Així la configuració queda sota el domini propi de la integració i no cal afegir cap plataforma antiga a la secció `sensor:`.
+Les dades es consulten al servei oficial del MITECO i s'actualitzen cada 30 minuts. Els preus s'expressen en euros per litre.
 
-El fitxer `stations.yaml` conté una llista de sensors. Cada entrada necessita:
+## Migració des de la configuració YAML anterior
 
-- `name`: nom de l'entitat a Home Assistant.
-- `station_name`: nom comú de la gasolinera (per agrupar els sensors com un únic dispositiu).
-- `station_id`: identificador oficial IDEESS de l'estació.
-- `fuel`: `gasoleo_a` o `gasolina_95_e5`.
+Si ja tenies la versió anterior configurada amb el domini gasolineres_baix_emporda i el fitxer stations.yaml, la integració intenta importar automàticament els sensors en iniciar Home Assistant. Comprova que els sensors apareguin després de l'actualització. Quan la migració estigui confirmada, ja podràs retirar la configuració YAML antiga i el fitxer stations.yaml.
 
-Els tres sensors inicials ja estan definits al fitxer de mostra. Els noms estan preparats perquè Home Assistant generi els identificadors d'entitat sol·licitats. Si ja existeixen entitats amb aquests identificadors, revisa el registre d'entitats per evitar conflictes.
+## Fonts
 
-## Dades i actualització
-
-- Font: servei REST públic de preus de carburants del MITECO.
-- Consulta cada 30 minuts.
-- Preus en euros per litre.
-- Si falla una consulta, Home Assistant conserva l'últim valor conegut i marca la plataforma com a no actualitzada fins que la consulta torni a funcionar.
-
-## Releases
-
-Quan es puja un tag amb format `vX.Y.Z`, GitHub Actions crea automàticament una release. HACS pot instal·lar les versions publicades.
-
-Exemple: `v0.1.0`.
-
-## Desenvolupament
-
-Les contribucions es proposen mitjançant Pull Requests cap a `main`. Les comprovacions de Ruff s'executen automàticament a cada PR.
+- [Servei REST de Preus de Carburants del MITECO](https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/)
