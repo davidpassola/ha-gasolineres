@@ -1,10 +1,10 @@
-# Gasolineres Baix Empordà
+# Gasolineres
 
-Integració personalitzada de Home Assistant per consultar els preus dels carburants de les estacions de servei del Baix Empordà i de la resta de Catalunya.
+Integració personalitzada de Home Assistant per consultar els preus dels carburants de les estacions de servei  i de la resta de Catalunya.
 
 ## Instal·lació
 
-Instal·la **Gasolineres Baix Empordà** des de HACS i reinicia Home Assistant. Després ves a **Configuració → Dispositius i serveis → Afegeix integració**, cerca *Gasolineres Baix Empordà* i segueix l'assistent.
+Instal·la **Gasolineres** des de HACS i reinicia Home Assistant. Després ves a **Configuració → Dispositius i serveis → Afegeix integració**, cerca *Gasolineres* i segueix l'assistent.
 
 ## Configuració
 
@@ -28,4 +28,4 @@ Els preus s'expressen en euros per litre.
 
 ## Migració des de la configuració YAML anterior
 
-Si ja tenies la versió anterior configurada amb el domini gasolineres_baix_emporda i el fitxer stations.yaml, la integració intenta importar automàticament els sensors en iniciar Home Assistant. Els identificadors IDEESS dels sensors es mantenen, de manera que no cal tornar-los a configurar. Comprova que els sensors apareguin després de l'actualització. Quan la migració estigui confirmada, ja podràs retirar la configuració YAML antiga i el fitxer stations.yaml.
+Si ja tenies la versió anterior configurada amb el domini gasolineres i el fitxer stations.yaml, la integració intenta importar automàticament els sensors en iniciar Home Assistant. Els identificadors IDEESS dels sensors es mantenen, de manera que no cal tornar-los a configurar. Comprova que els sensors apareguin després de l'actualització. Quan la migració estigui confirmada, ja podràs retirar la configuració YAML antiga i el fitxer stations.yaml.
